@@ -394,7 +394,7 @@
           "option": "vapoursynth",
           "package": "vapoursynth",
           "version": {
-            "min": "6"
+            "min": "7"
           }
         },
         {
