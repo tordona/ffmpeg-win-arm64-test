@@ -482,7 +482,7 @@
           "option": "libdvdread",
           "package": "libdvdread",
           "version": {
-            "min": "6"
+            "min": "7"
           }
         },
         {
