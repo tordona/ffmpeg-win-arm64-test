@@ -2,7 +2,7 @@ name: Autobuild FFmpeg Win-ARM64
 
 on:
   # schedule:
-  #   - cron: '0 16 * * *' 
+    # - cron: '0 16 * * *' 
   workflow_dispatch:
     inputs:
       release_tag:
@@ -110,6 +110,7 @@ jobs:
             git
             make
         pacboy:
+            pkgconf:p
             toolchain:p
             gcc-compat:p
             diffutils:p
@@ -140,13 +141,13 @@ jobs:
       id: 'source-code-tag'
       run: |
         mkdir source
-        git -c advice.detachedHead=false clone --branch ${{ needs.defaults.outputs.github_tag }} ${{ needs.defaults.outputs.source_repo }} ./source
+        git -c advice.detachedHead=false clone --depth=1 --no-tags --branch ${{ needs.defaults.outputs.github_tag }} ${{ needs.defaults.outputs.source_repo }} ./source
     - name: '🌪️ Clone FFmpeg Source Repository from Latest'
       if: ${{ github.event.inputs.github_tag == '' }}
       id: 'source-code-latest'
       run: |
         mkdir source
-        git -c advice.detachedHead=false clone ${{ needs.defaults.outputs.source_repo }} ./source
+        git -c advice.detachedHead=false clone --depth=1 --no-tags ${{ needs.defaults.outputs.source_repo }} ./source
     - name: '🔦 Parse Commit Hash'
       id: 'parse-commit'
       run: |
@@ -172,12 +173,14 @@ jobs:
           --arg version "$target_version" \
           --arg prefix "$package_prefix" \
           --argjson is_daily_build "$is_daily_build" '
+          def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
+          ($version | ver) as $v |
           [
             .options.standard[], .options.essentials[] 
             | .[] 
             | select(
-                .version.min <= $version and 
-                (if (.version | has("max")) then $version <= .version.max else true end) and
+                (.version.min | ver) <= $v and 
+                (if (.version | has("max")) then $v <= (.version.max | ver) else true end) and
                 (if $is_daily_build and has("daily") then (.daily | ascii_downcase) == "true" else true end) and
                 .custom != "true"
               ) 
@@ -204,12 +207,14 @@ jobs:
           --arg version "$target_version" \
           --arg prefix "$package_prefix" \
           --argjson is_daily_build "$is_daily_build" '
+          def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
+          ($version | ver) as $v |
           [
             .options.standard[], .options.essentials[], .options.full[] 
             | .[] 
             | select(
-                .version.min <= $version and 
-                (if (.version | has("max")) then $version <= .version.max else true end) and
+                (.version.min | ver) <= $v and 
+                (if (.version | has("max")) then $v <= (.version.max | ver) else true end) and
                 (if $is_daily_build and has("daily") then (.daily | ascii_downcase) == "true" else true end) and
                 .custom != "true"
               ) 
@@ -222,9 +227,16 @@ jobs:
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
         echo "packages=$packages" >> "$GITHUB_OUTPUT"
     - name: '⬇️ Download External Packages'
-      run: |
-       mkdir packages
-       gh release download "${{ env.msys_toolchain }}-${{ needs.defaults.outputs.arch }}" --pattern "*.zst" --pattern "*.sig" -D "./packages" -R tordona/mingw-packages
+      uses: nick-fields/retry@v3
+      with:
+        timeout_minutes: 5
+        max_attempts: 4
+        retry_wait_seconds: 10
+        retry_on: error
+        command: |
+          mkdir -p packages
+          rm -rf ./packages/*
+          gh release download "${{ env.msys_toolchain }}-${{ needs.defaults.outputs.arch }}" --pattern "*.zst" --pattern "*.sig" -D "./packages" --clobber -R tordona/mingw-packages
     - name: '➡️ Install External Packages'
       run: |
         echo "📢 Install Custom Packages from External Repo"
@@ -235,7 +247,8 @@ jobs:
         target_version: ${{ needs.defaults.outputs.target_version }}
       run: |
         # MSYS package maybe outdated due to waiting for a tagged release
-        if awk "BEGIN {exit !($target_version >= 9)}"; then
+        major="${target_version%%.*}"
+        if (( major >= 9 )); then
           echo "📢 Grab latest nvcodec headers."
           git -c advice.detachedHead=false clone https://code.ffmpeg.org/FFmpeg/nv-codec-headers nv-codec-headers
           cd nv-codec-headers
