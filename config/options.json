@@ -538,7 +538,7 @@
           "option": "libsvtav1",
           "package": "svt-av1",
           "version": {
-            "min": "6"
+            "min": "7"
           }
         },
         {
