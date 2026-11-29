@@ -82,6 +82,13 @@
       {
         "option": "txtpages",
         "status": "disable"
+      },
+      {
+        "option": "htmlpages",
+        "status": "disable",
+        "version": {
+          "max": "6.1"
+        }
       }
     ],
     "standard": {
