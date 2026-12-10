@@ -719,16 +719,15 @@
       ]
     },
     "ai": {
-      "base": [
+      "base": [],
+      "external": [
         {
           "option": "libtesseract",
           "package": "tesseract-ocr",
           "version": {
             "min": "6"
           }
-        }
-      ],
-      "external": [
+        },
         {
           "option": "whisper",
           "package": "whisper.cpp",

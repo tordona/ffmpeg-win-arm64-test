@@ -466,7 +466,7 @@ Usage:
         <td>libtesseract</td>
         <td>6</td>
         <td>tesseract-ocr</td>
-        <td>✅</td>
+        <td>❎☑️</td>
      </tr>
      <tr>
         <td>libtheora</td>
