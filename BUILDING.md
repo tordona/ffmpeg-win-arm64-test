@@ -475,6 +475,12 @@ Usage:
         <td>✅</td>
      </tr>
      <tr>
+        <td>libtorch</td>
+        <td>7</td>
+        <td>libtorch</td>
+        <td>❎☑️</td>
+     </tr>
+     <tr>
         <td>libtwolame</td>
         <td>7</td>
         <td>twolame</td>

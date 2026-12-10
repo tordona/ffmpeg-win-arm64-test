@@ -729,6 +729,13 @@
           }
         },
         {
+          "option": "libtorch",
+          "package": "libtorch",
+          "version": {
+            "min": "7"
+          }
+        },
+        {
           "option": "whisper",
           "package": "whisper.cpp",
           "version": {
@@ -749,6 +756,15 @@
       },
       "daily": "false",
       "note": "FFmpeg =< 9.1 LAME 4.0 pkg-config support"
+    },
+    {
+      "flag": "cxx",
+      "value": "libtorch-cxx",
+      "build_type": "ai",
+      "version": {
+        "min": "7"
+      },
+      "note": "Force C++20 and torch/csrc/api/include for LibTorch 2.14+"
     }
   ]
 }
