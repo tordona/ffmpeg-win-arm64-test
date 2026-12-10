@@ -731,6 +731,7 @@
         {
           "option": "libtorch",
           "package": "libtorch",
+          "custom": "true",
           "version": {
             "min": "7"
           }
