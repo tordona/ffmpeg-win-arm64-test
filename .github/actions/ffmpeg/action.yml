@@ -62,7 +62,7 @@ runs:
     shell: msys2 {0}
     working-directory: ./config
     run: |
-      if [[ ${{ inputs.build_type }} == "full" ]]; then
+      if [[ ${{ inputs.build_type }} == "full" || ${{ inputs.build_type }} == "ai" ]]; then
         temp_config=" --extra-cflags=-DLIBTWOLAME_STATIC"
         temp_config+=" --extra-cflags=-DCAIRO_WIN32_STATIC_BUILD"
         temp_config+=" --extra-ldflags='-Wl,--allow-multiple-definition'"

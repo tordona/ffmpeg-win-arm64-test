@@ -699,14 +699,6 @@
           "version": {
             "min": "6"
           }
-        },
-        {
-          "option": "whisper",
-          "package": "whisper.cpp",
-          "version": {
-            "min": "8",
-            "max": "8.1"
-          }
         }
       ],
       "dependent": [
@@ -725,6 +717,27 @@
           }
         }
       ]
+    },
+    "ai": {
+      "base": [
+        {
+          "option": "libtesseract",
+          "package": "tesseract-ocr",
+          "version": {
+            "min": "6"
+          }
+        }
+      ],
+      "external": [
+        {
+          "option": "whisper",
+          "package": "whisper.cpp",
+          "version": {
+            "min": "8"
+          }
+        }
+      ],
+      "dependent": []
     }
   },
   "hotfixes": [

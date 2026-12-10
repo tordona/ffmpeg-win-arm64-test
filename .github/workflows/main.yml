@@ -21,7 +21,9 @@ on:
         options:
         - essentials
         - full
+        - ai
         - both
+        - all
       link_type:
         description: 'Link type of libraries'
         required: true
@@ -226,6 +228,40 @@ jobs:
         echo "📢 $packages"
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
         echo "packages=$packages" >> "$GITHUB_OUTPUT"
+    - name: '📦 Install Packages - AI Build'
+      id: 'ai-packages'
+      if: ${{ matrix.build_type == 'ai' }}
+      working-directory: ./config
+      env:
+        release_tag: "${{ needs.defaults.outputs.release_tag }}"
+        target_version: ${{ needs.defaults.outputs.target_version }}
+        package_prefix: ${{ needs.defaults.outputs.package_prefix }}
+      run: |
+        echo "📢 Install required library packages - AI Build"
+        is_daily_build=$([[ "$release_tag" == *"daily-autobuild"* ]] && echo "true" || echo "false")
+        packages=$(jq -r \
+          --arg version "$target_version" \
+          --arg prefix "$package_prefix" \
+          --argjson is_daily_build "$is_daily_build" '
+          def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
+          ($version | ver) as $v |
+          [
+            .options.standard[], .options.essentials[], .options.full[], .options.ai[] 
+            | .[] 
+            | select(
+                (.version.min | ver) <= $v and 
+                (if (.version | has("max")) then $v <= (.version.max | ver) else true end) and
+                (if $is_daily_build and has("daily") then (.daily | ascii_downcase) == "true" else true end) and
+                .custom != "true"
+              ) 
+            | $prefix + "-" + .package
+          ] 
+          | sort_by(ascii_downcase) 
+          | join(" ")
+        ' options.json)
+        echo "📢 $packages"
+        pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
+        echo "packages=$packages" >> "$GITHUB_OUTPUT"
     - name: '⬇️ Download External Packages'
       uses: nick-fields/retry@v3
       with:
@@ -356,6 +392,16 @@ jobs:
         package_prefix: "${{ needs.defaults.outputs.package_prefix }}"
       run: |
         echo "📢 Parse Full Package Versions"
+        bash .github/scripts/package_versions.sh
+    - name: '🔦 Parse AI Package Versions'
+      if: ${{ matrix.build_type == 'ai' }}
+      env:
+        output_path: "${{ steps.ffmpeg-config-setup.outputs.output_path }}"
+        version_name: "${{ steps.ffmpeg-config-setup.outputs.version_name }}"
+        packages: ${{ steps.ai-packages.outputs.packages }}
+        package_prefix: "${{ needs.defaults.outputs.package_prefix }}"
+      run: |
+        echo "📢 Parse AI Package Versions"
         bash .github/scripts/package_versions.sh
     - name: '🙈 Resource Versioning'
       env:
