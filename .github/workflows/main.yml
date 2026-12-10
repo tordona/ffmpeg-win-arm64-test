@@ -304,11 +304,11 @@ jobs:
         echo "📢 Configure FFmpeg Build with Library Options"
         bash ../.github/scripts/config_ffmpeg.sh
     - name: '🪵 Log: Show FFmpeg Build Config'
-      if: steps.configure-ffmpeg.outcome == 'failure'
+      if: ${{ always() && !hashFiles('source/ffbuild/config.mak') }}
       run: |
         log="./source/ffbuild/config.log"
         if [ -f "$log" ]; then
-          cat ./source/ffbuild/config.log
+          tail -n 80 "$log"
         fi
     - name: '🌳 Log: Show FFmpeg Configuration Output'
       working-directory: ./source
