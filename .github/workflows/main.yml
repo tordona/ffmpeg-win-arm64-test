@@ -188,12 +188,12 @@ jobs:
               ) 
             | $prefix + "-" + .package
           ] 
+          | unique_by(ascii_downcase) 
           | sort_by(ascii_downcase) 
           | join(" ")
         ' options.json)
         echo "📢 $packages"
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
-        echo "packages=$packages" >> "$GITHUB_OUTPUT"
     - name: '📦 Install Packages - Full Build'
       id: 'full-packages'
       if: ${{ matrix.build_type == 'full' }}
@@ -222,12 +222,12 @@ jobs:
               ) 
             | $prefix + "-" + .package
           ] 
+          | unique_by(ascii_downcase) 
           | sort_by(ascii_downcase) 
           | join(" ")
         ' options.json)
         echo "📢 $packages"
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
-        echo "packages=$packages" >> "$GITHUB_OUTPUT"
     - name: '📦 Install Packages - AI Build'
       id: 'ai-packages'
       if: ${{ matrix.build_type == 'ai' }}
@@ -256,12 +256,12 @@ jobs:
               ) 
             | $prefix + "-" + .package
           ] 
+          | unique_by(ascii_downcase) 
           | sort_by(ascii_downcase) 
           | join(" ")
         ' options.json)
         echo "📢 $packages"
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
-        echo "packages=$packages" >> "$GITHUB_OUTPUT"
     - name: '⬇️ Download External Packages'
       uses: nick-fields/retry@v3
       with:
@@ -373,35 +373,16 @@ jobs:
       run: |
         echo "📢 Parse out FFmpeg library versions into markdown file"
         bash ../.github/scripts/library_versions.sh
-    - name: '🔦 Parse Essentials Package Versions'
-      if: ${{ matrix.build_type == 'essentials' }}
+    - name: '🔦 Parse Package Versions'
       env:
+        release_tag: "${{ needs.defaults.outputs.release_tag }}"
+        target_version: "${{ needs.defaults.outputs.target_version }}"
+        build_type: "${{ matrix.build_type }}"
         output_path: "${{ steps.ffmpeg-config-setup.outputs.output_path }}"
         version_name: "${{ steps.ffmpeg-config-setup.outputs.version_name }}"
-        packages: ${{ steps.essentials-packages.outputs.packages }}
         package_prefix: "${{ needs.defaults.outputs.package_prefix }}"
       run: |
-        echo "📢 Parse Essentials Package Versions"
-        bash .github/scripts/package_versions.sh
-    - name: '🔦 Parse Full Package Versions'
-      if: ${{ matrix.build_type == 'full' }}
-      env:
-        output_path: "${{ steps.ffmpeg-config-setup.outputs.output_path }}"
-        version_name: "${{ steps.ffmpeg-config-setup.outputs.version_name }}"
-        packages: ${{ steps.full-packages.outputs.packages }}
-        package_prefix: "${{ needs.defaults.outputs.package_prefix }}"
-      run: |
-        echo "📢 Parse Full Package Versions"
-        bash .github/scripts/package_versions.sh
-    - name: '🔦 Parse AI Package Versions'
-      if: ${{ matrix.build_type == 'ai' }}
-      env:
-        output_path: "${{ steps.ffmpeg-config-setup.outputs.output_path }}"
-        version_name: "${{ steps.ffmpeg-config-setup.outputs.version_name }}"
-        packages: ${{ steps.ai-packages.outputs.packages }}
-        package_prefix: "${{ needs.defaults.outputs.package_prefix }}"
-      run: |
-        echo "📢 Parse AI Package Versions"
+        echo "📢 Parse Package Versions"
         bash .github/scripts/package_versions.sh
     - name: '🙈 Resource Versioning'
       env:

@@ -312,7 +312,7 @@
       "external": [
         {
           "option": "avisynth",
-          "package": "avisynth",
+          "package": "avisynthplus",
           "custom": "true",
           "version": {
             "min": "6"
@@ -673,7 +673,7 @@
         },
         {
           "option": "libvvenc",
-          "package": "libvvenc",
+          "package": "vvenc",
           "custom": "true",
           "version": {
             "min": "7"
@@ -722,6 +722,14 @@
       "base": [],
       "external": [
         {
+          "option": "libonnxruntime",
+          "package": "onnxruntime",
+          "custom": "true",
+          "version": {
+            "min": "9"
+          }
+        },
+        {
           "option": "libtesseract",
           "package": "tesseract-ocr",
           "version": {
@@ -766,6 +774,15 @@
         "min": "7"
       },
       "note": "Force C++20 and torch/csrc/api/include for LibTorch 2.14+"
+    },
+    {
+      "flag": "ld",
+      "value": "onnxruntime-ld",
+      "build_type": "ai",
+      "version": {
+        "min": "9"
+      },
+      "note": "Resolve static transitive deps (protobuf/abseil/re2/libc++) via pkg-config for ONNX Runtime"
     }
   ]
 }

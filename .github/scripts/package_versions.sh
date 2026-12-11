@@ -1,6 +1,33 @@
 path="$output_path/$version_name"
 file="$output_path/$version_name/readme.txt"
 recent="$output_path/recent.md"
+is_daily_build=$([[ "$release_tag" == *"daily-autobuild"* ]] && echo "true" || echo "false")
+
+packages=$(jq -r \
+  --arg version "$target_version" \
+  --arg prefix "$package_prefix" \
+  --arg build_type "$build_type" \
+  --argjson is_daily_build "$is_daily_build" '
+  def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
+  ($version | ver) as $v |
+  [
+    .options.standard[],
+    .options.essentials[],
+    (if ($build_type == "full" or $build_type == "ai") then .options.full[] else empty end),
+    (if $build_type == "ai" then .options.ai[] else empty end)
+    | .[]
+    | select(
+        (.version.min | ver) <= $v and
+        (if (.version | has("max")) then $v <= (.version.max | ver) else true end) and
+        (if $is_daily_build and has("daily") then (.daily | ascii_downcase) == "true" else true end)
+      )
+    | $prefix + "-" + .package
+  ]
+  | unique_by(ascii_downcase)
+  | sort_by(ascii_downcase)
+  | join(" ")
+' ./config/options.json)
+
 echo >> $file
 echo >> $file
 echo "----------------------------------------" >> $file
