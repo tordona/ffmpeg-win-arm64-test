@@ -349,6 +349,12 @@ Usage:
         <td>✅</td>
      </tr>
      <tr>
+        <td>libonnxruntime</td>
+        <td>9</td>
+        <td>onnxruntime</td>
+        <td>❎☑️</td>
+     </tr>
+     <tr>
         <td>libopencore-amrnb</td>
         <td>7</td>
         <td>opencore-amr</td>
