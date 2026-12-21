@@ -94,8 +94,8 @@
     "standard": {
       "base": [
         {
-          "option": "gnutls",
-          "package": "gnutls",
+          "option": "openssl",
+          "package": "openssl",
           "version": {
             "min": "6"
           }
