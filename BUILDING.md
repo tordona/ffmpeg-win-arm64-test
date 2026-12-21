@@ -163,18 +163,6 @@ Usage:
         <td>✅</td>
      </tr>
      <tr>
-        <td>gmp</td>
-        <td>7</td>
-        <td>gmp</td>
-        <td>✅</td>
-     </tr>
-     <tr>
-        <td>gnutls</td>
-        <td>7</td>
-        <td>gnutls</td>
-        <td>✅</td>
-     </tr>
-     <tr>
         <td>ladspa</td>
         <td>7</td>
         <td>ladspa-sdk</td>

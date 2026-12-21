@@ -101,10 +101,10 @@
           }
         },
         {
-          "option": "gmp",
-          "package": "gmp",
+          "option": "libcurl",
+          "package": "curl",
           "version": {
-            "min": "6"
+            "min": "9.1"
           }
         },
         {
@@ -698,6 +698,13 @@
           "package": "vulkan-loader",
           "version": {
             "min": "6"
+          }
+        },
+        {
+          "option": "liblcevc-dec",
+          "package": "lcevcdec",
+          "version": {
+            "min": "9.1"
           }
         }
       ],
