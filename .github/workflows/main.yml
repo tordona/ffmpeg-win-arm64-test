@@ -21,7 +21,7 @@ on:
         options:
         - essentials
         - full
-        - ai
+        - extended
         - both
         - all
       link_type:
@@ -228,16 +228,16 @@ jobs:
         ' options.json)
         echo "📢 $packages"
         pacman -S --disable-download-timeout --noconfirm --overwrite '*' $packages
-    - name: '📦 Install Packages - AI Build'
-      id: 'ai-packages'
-      if: ${{ matrix.build_type == 'ai' }}
+    - name: '📦 Install Packages - Extended Build'
+      id: 'extended-packages'
+      if: ${{ matrix.build_type == 'extended' }}
       working-directory: ./config
       env:
         release_tag: "${{ needs.defaults.outputs.release_tag }}"
         target_version: ${{ needs.defaults.outputs.target_version }}
         package_prefix: ${{ needs.defaults.outputs.package_prefix }}
       run: |
-        echo "📢 Install required library packages - AI Build"
+        echo "📢 Install required library packages - Extended Build"
         is_daily_build=$([[ "$release_tag" == *"daily-autobuild"* ]] && echo "true" || echo "false")
         packages=$(jq -r \
           --arg version "$target_version" \
@@ -246,7 +246,7 @@ jobs:
           def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
           ($version | ver) as $v |
           [
-            .options.standard[], .options.essentials[], .options.full[], .options.ai[] 
+            .options.standard[], .options.essentials[], .options.full[], .options.extended[] 
             | .[] 
             | select(
                 (.version.min | ver) <= $v and 

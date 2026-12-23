@@ -87,7 +87,7 @@ jobs:
       run: |
         echo "📢 Set Additional Linker Flags"
         temp_config=""
-        if [[ ${{ inputs.build_type }} == "full" || ${{ inputs.build_type }} == "ai" ]]; then
+        if [[ ${{ inputs.build_type }} == "full" || ${{ inputs.build_type }} == "extended" ]]; then
           temp_config+=" --extra-ldflags='-Wl,--allow-multiple-definition'"
           temp_config+=" --extra-cflags=-DLIBTWOLAME_STATIC"
         fi

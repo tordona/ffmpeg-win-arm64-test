@@ -731,7 +731,7 @@
         }
       ]
     },
-    "ai": {
+    "extended": {
       "base": [],
       "external": [
         {
@@ -782,7 +782,7 @@
     {
       "flag": "cxx",
       "value": "libtorch-cxx",
-      "build_type": "ai",
+      "build_type": "extended",
       "version": {
         "min": "7"
       },
@@ -791,7 +791,7 @@
     {
       "flag": "ld",
       "value": "onnxruntime-ld",
-      "build_type": "ai",
+      "build_type": "extended",
       "version": {
         "min": "9"
       },

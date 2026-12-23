@@ -35,7 +35,7 @@ ffmpeg_lib_options="$(jq -r \
   ] 
   | join(" ")
 ' ../config/options.json)"
-if [[ "${build_type}" == "full" || "${build_type}" == "ai" ]]; then
+if [[ "${build_type}" == "full" || "${build_type}" == "extended" ]]; then
   ffmpeg_lib_options+=" "
   ffmpeg_lib_options+="$(jq -r \
     --arg version "$target_version" \
@@ -55,7 +55,7 @@ if [[ "${build_type}" == "full" || "${build_type}" == "ai" ]]; then
     | join(" ")
   ' ../config/options.json)"
 fi
-if [[ "${build_type}" == "ai" ]]; then
+if [[ "${build_type}" == "extended" ]]; then
   ffmpeg_lib_options+=" "
   ffmpeg_lib_options+="$(jq -r \
     --arg version "$target_version" \
@@ -63,7 +63,7 @@ if [[ "${build_type}" == "ai" ]]; then
     def ver: split(".") | map(tonumber) | [.[0], (.[1] // 0), (.[2] // 0)];
     ($version | ver) as $v |
     [
-      .options.ai[] 
+      .options.extended[] 
       | .[] 
       | select(
           (.version.min | ver) <= $v and 

@@ -13,8 +13,8 @@ packages=$(jq -r \
   [
     .options.standard[],
     .options.essentials[],
-    (if ($build_type == "full" or $build_type == "ai") then .options.full[] else empty end),
-    (if $build_type == "ai" then .options.ai[] else empty end)
+    (if ($build_type == "full" or $build_type == "extended") then .options.full[] else empty end),
+    (if $build_type == "extended" then .options.extended[] else empty end)
     | .[]
     | select(
         (.version.min | ver) <= $v and
